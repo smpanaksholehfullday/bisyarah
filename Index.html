@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM-Bisyarah & Kinerja Guru - SMP Anak Sholeh Full Day</title>
+  <style>
+    :root { --primary:#1e3a8a; --accent:#0f766e; --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    header { background:var(--primary); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:18px; }
+    header small { opacity:0.85; font-size:12px; }
+    nav { background:#fff; border-bottom:1px solid #cbd5e1; display:flex; overflow-x:auto; padding:0 10px; }
+    nav button { background:none; border:none; padding:12px 16px; cursor:pointer; font-weight:600; color:#475569; border-bottom:3px solid transparent; white-space:nowrap; }
+    nav button.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .container { max-width:1100px; margin:20px auto; padding:0 15px; }
+    .card { background:var(--card); border-radius:10px; padding:18px; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-bottom:18px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+    label { display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#334155; }
+    input, select, textarea { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; margin-bottom:10px; }
+    .btn { background:var(--primary); color:#fff; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; font-size:13px; }
+    .btn-success { background:var(--accent); }
+    .btn-sm { padding:5px 10px; font-size:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+    th, td { border:1px solid #cbd5e1; padding:8px; text-align:left; }
+    th { background:#e2e8f0; }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:15px; }
+    .stat-box { background:#fff; padding:14px; border-radius:8px; border-left:4px solid var(--primary); box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    .stat-box h3 { margin:0; font-size:20px; color:var(--primary); }
+    .stat-box p { margin:4px 0 0; font-size:12px; color:#64748b; }
+
+    /* Desain Slip Gaji 1:1 */
+    .slip-preview { background:#fff; border:1px solid #94a3b8; padding:24px; max-width:800px; margin:15px auto; color:#000; }
+    .slip-kop { display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid #000; padding-bottom:10px; margin-bottom:14px; }
+    .slip-kop-center { text-align:center; flex:1; padding:0 10px; }
+    .slip-kop-center .yayasan { font-size:13px; font-weight:800; letter-spacing:0.5px; }
+    .slip-kop-center .sekolah { font-size:22px; font-weight:900; color:#1e3a8a; }
+    .slip-kop-center .alamat { font-size:10px; }
+    .slip-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    .slip-table td { border:none; padding:3px 6px; }
+    .slip-head th { border-top:2px solid #000; border-bottom:2px solid #000; text-align:left; padding:5px 6px; background:none; }
+    .slip-total td { border-top:2px solid #000; border-bottom:2px solid #000; font-weight:bold; padding:6px; }
+    .bg-green { background:#d9ead3; }
+    .bg-red { background:#f4cccc; }
+    .bisyarah-box { display:inline-block; background:#e5e7eb; border:1.5px solid #334155; padding:4px 14px; font-weight:bold; font-size:16px; min-width:170px; text-align:right; }
+    @media print {
+      header, nav, .no-print { display:none !important; }
+      body { background:#fff; }
+      .slip-preview { border:none; margin:0; padding:0; max-width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SIM-Bisyarah & Kinerja Guru</h1>
+    <small>SMP Anak Sholeh Full Day — Yayasan Pesantren Cinta Al-Quran</small>
+  </div>
+  <button class="btn btn-success btn-sm" onclick="loadAllData()">↻ Muat Ulang Data</button>
+</header>
+
+<nav>
+  <button class="active" onclick="openTab('dashboard', this)">Dashboard</button>
+  <button onclick="openTab('guru', this)">Master Guru</button>
+  <button onclick="openTab('izin', this)">Perizinan Guru</button>
+  <button onclick="openTab('prestasi', this)">Prestasi & Reward</button>
+  <button onclick="openTab('slip', this)">Buat & Kirim Slip</button>
+</nav>
+
+<div class="container">
+  <!-- TAB DASHBOARD -->
+  <div id="dashboard" class="tab-pane active">
+    <div class="stats">
+      <div class="stat-box"><h3 id="statGuru">0</h3><p>Total Guru Aktif</p></div>
+      <div class="stat-box"><h3 id="statIzin">0</h3><p>Total Catatan Izin</p></div>
+      <div class="stat-box"><h3 id="statPrestasi">0</h3><p>Total Raihan Prestasi</p></div>
+      <div class="stat-box"><h3 id="statSlip">0</h3><p>Slip Tersimpan</p></div>
+    </div>
+    <div class="card">
+      <h3>Riwayat Slip Bulanan</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Periode</th><th>Nama Guru</th><th>Pendapatan</th><th>Potongan</th><th>Bisyarah</th><th>Status Email</th><th>Aksi</th></tr></thead>
+          <tbody id="tbodySlip"><tr><td colspan="7" style="text-align:center;">Memuat data...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB MASTER GURU -->
+  <div id="guru" class="tab-pane">
+    <div class="card">
+      <h3>Tambah Master Guru</h3>
+      <form onsubmit="submitGuru(event)">
+        <div class="grid-2">
+          <div><label>Nama Guru & Gelar</label><input id="gNama" required></div>
+          <div><label>Jabatan</label><input id="gJabatan" required></div>
+          <div><label>NIK</label><input id="gNik"></div>
+          <div><label>NPWP</label><input id="gNpwp"></div>
+          <div><label>Email (untuk Slip)</label><input id="gEmail" type="email" required></div>
+          <div><label>Gaji Pokok (Rp)</label><input id="gPokok" type="number" value="0"></div>
+          <div><label>Tunjangan Tugas + (Rp)</label><input id="gTugas" type="number" value="0"></div>
+          <div><label>Tunjangan Pengabdian (Rp)</label><input id="gPengabdian" type="number" value="0"></div>
+          <div><label>Tunjangan Kehadiran (Rp)</label><input id="gKehadiran" type="number" value="0"></div>
+          <div><label>BPJS Default (Rp)</label><input id="gBpjs" type="number" value="7000"></div>
+          <div><label>Tabungan Wajib (Rp)</label><input id="gTabungan" type="number" value="0"></div>
+        </div>
+        <button class="btn" type="submit">Simpan Master Guru</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Daftar Guru</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Email</th><th>Gaji Pokok</th></tr></thead>
+          <tbody id="tbodyGuru"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB PERIZINAN -->
+  <div id="izin" class="tab-pane">
+    <div class="card">
+      <h3>Catat Perizinan / Ketidakhadiran Guru</h3>
+      <form onsubmit="submitIzin(event)">
+        <div class="grid-2">
+          <div><label>Tanggal</label><input id="iTanggal" type="date" required></div>
+          <div><label>Pilih Guru</label><select id="iGuru" required></select></div>
+          <div><label>Jenis</label>
+            <select id="iJenis">
+              <option>Sakit</option><option>Izin</option><option>Dinas Luar</option><option>Alfa</option>
+            </select>
+          </div>
+          <div><label>Durasi (Hari)</label><input id="iDurasi" type="number" value="1" min="1"></div>
+          <div><label>Potong Gaji?</label>
+            <select id="iPotong"><option value="Tidak">Tidak</option><option value="Ya">Ya</option></select>
+          </div>
+          <div><label>Nominal Potongan (Rp)</label><input id="iNominal" type="number" value="0"></div>
+        </div>
+        <label>Keterangan</label><textarea id="iKet" rows="2"></textarea>
+        <button class="btn" type="submit">Simpan Perizinan</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Riwayat Perizinan</h3>
+      <table><thead><tr><th>Tanggal</th><th>Guru</th><th>Jenis</th><th>Durasi</th><th>Potongan</th></tr></thead><tbody id="tbodyIzin"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB PRESTASI -->
+  <div id="prestasi" class="tab-pane">
+    <div class="card">
+      <h3>Catat Raihan Prestasi & Reward Bisyarah</h3>
+      <form onsubmit="submitPrestasi(event)">
+        <div class="grid-2">
+          <div><label>Tanggal</label><input id="pTanggal" type="date" required></div>
+          <div><label>Pilih Guru</label><select id="pGuru" required></select></div>
+          <div><label>Kategori</label>
+            <select id="pKategori">
+              <option>Pendampingan Lomba</option>
+              <option>Inovasi Pembelajaran</option>
+              <option>Kedisiplinan Administrasi</option>
+              <option>Program Berlari / Hafalan</option>
+            </select>
+          </div>
+          <div><label>Nominal Reward (Otomatis ke Remunerasi)</label><input id="pNominal" type="number" value="0" required></div>
+        </div>
+        <label>Judul Prestasi</label><input id="pJudul" required>
+        <label>Keterangan</label><textarea id="pKet" rows="2"></textarea>
+        <button class="btn" type="submit">Simpan Prestasi & Reward</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Riwayat Prestasi</h3>
+      <table><thead><tr><th>Tanggal</th><th>Guru</th><th>Kategori</th><th>Prestasi</th><th>Reward</th></tr></thead><tbody id="tbodyPrestasi"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB SLIP GAJI -->
+  <div id="slip" class="tab-pane">
+    <div class="card no-print">
+      <h3>Generate Slip Bulanan (Otomatis Tarik Izin & Prestasi)</h3>
+      <div class="grid-2">
+        <div><label>Periode (YYYY-MM)</label><input id="sPeriode" type="month" value="2026-12" onchange="prefillSlip()"></div>
+        <div><label>Pilih Guru</label><select id="sGuru" onchange="prefillSlip()"></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Gaji Pokok</label><input id="sPokok" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Tunjangan Tugas +</label><input id="sTugas" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Tunjangan Pengabdian</label><input id="sPengabdian" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Tunjangan Kehadiran</label><input id="sKehadiran" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Remunerasi (dari Prestasi)</label><input id="sRemunerasi" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Lembur</label><input id="sLembur" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Pot. Ketidakhadiran (dari Izin)</label><input id="sPotKhd" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Pot. Tabungan Wajib</label><input id="sPotTab" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Pot. BPJS</label><input id="sPotBpjs" type="number" value="0" oninput="renderPreview()"></div>
+        <div><label>Pot. Lain-lain</label><input id="sPotLain" type="number" value="0" oninput="renderPreview()"></div>
+      </div>
+      <button class="btn" onclick="simpanSlip()">💾 Simpan Slip ke Database</button>
+      <button class="btn btn-success" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="slip-preview" id="slipPreview">
+      <div class="slip-kop">
+        <div style="width:70px;font-size:10px;text-align:center;"><b>[LOGO]</b></div>
+        <div class="slip-kop-center">
+          <div class="yayasan">YAYASAN PESANTREN CINTA AL-QURAN</div>
+          <div class="sekolah">SMP ANAK SHOLEH FULL DAY</div>
+          <div style="font-style:italic;font-size:11px;color:#b45309;font-weight:bold;">Islamic and Full Day School</div>
+          <div class="alamat">Sitiarjo - Sumbermanjing Wetan - Kab. Malang - Prov. Jawa Timur<br>Telp: 0838 5159 2887 | e-mail: smpanaksholeh.fullday@gmail.com</div>
+        </div>
+        <div style="text-align:right;width:110px;">
+          <div style="font-weight:bold;font-size:14px;">SLIP GAJI</div>
+          <div id="pvPeriode" style="font-style:italic;font-size:12px;">Desember 2026</div>
+        </div>
+      </div>
+
+      <table class="slip-table" style="margin-bottom:8px;">
+        <tr><td width="16%">Nama Guru</td><td width="34%">: <b id="pvNama">-</b></td><td width="14%">Jabatan</td><td width="36%">: <b id="pvJabatan">-</b></td></tr>
+        <tr><td>NIK</td><td>: <span id="pvNik">-</span></td><td>NPWP</td><td>: <span id="pvNpwp">-</span></td></tr>
+      </table>
+
+      <table class="slip-table">
+        <thead class="slip-head">
+          <tr><th colspan="2" width="50%">PENDAPATAN</th><th colspan="2" width="50%">POTONGAN</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GAJI POKOK</td><td align="right" id="pvPokok">Rp -</td><td style="padding-left:15px;">KETIDAK HADIRAN</td><td align="right" id="pvPotKhd">Rp -</td></tr>
+          <tr><td>TUNJANGAN TUGAS +</td><td align="right" id="pvTugas">Rp -</td><td style="padding-left:15px;">TABUNGAN WAJIB</td><td align="right" id="pvPotTab">Rp -</td></tr>
+          <tr><td>TUNJANGAN PENGABDIAN</td><td align="right" id="pvPengabdian">Rp -</td><td style="padding-left:15px;">BPJS</td><td align="right" id="pvPotBpjs">Rp -</td></tr>
+          <tr><td>TUNJANGAN KEHADIRAN</td><td align="right" id="pvKehadiran">Rp -</td><td style="padding-left:15px;">LAIN LAIN</td><td align="right" id="pvPotLain">Rp -</td></tr>
+          <tr><td>REMUNERASI</td><td align="right" id="pvRemunerasi">Rp -</td><td></td><td></td></tr>
+          <tr><td>LEMBUR</td><td align="right" id="pvLembur">Rp -</td><td></td><td></td></tr>
+          <tr class="slip-total">
+            <td>JUMLAH PENDAPATAN</td><td align="right" class="bg-green" id="pvTotalPend">Rp 0,00</td>
+            <td style="padding-left:15px;">JUMLAH POTONGAN</td><td align="right" class="bg-red" id="pvTotalPot">Rp 0,00</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;">
+        <div>
+          <div style="font-size:15px;"><b>BISYARAH :</b> <span class="bisyarah-box" id="pvBisyarah">Rp 0,00</span></div>
+          <div style="font-style:italic;font-size:13px;margin-top:8px;" id="pvTerbilang">Nol Rupiah</div>
+        </div>
+        <div style="text-align:center;font-size:13px;min-width:180px;">
+          Bendahara,<br><br><br>
+          <b>Mice Tityn Nurdiana, S.Pd.</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNJbfpSiC2xwtPS5iZUzw8YBLFqhUGQhqQAsMGySL6XqTn-b9d-3m5TtfkHaG0nMfkhA/exec";
+  let DB = { masterGuru: [], perizinan: [], prestasi: [], slipBulanan: [] };
+
+  const rp = n => {
+    const v = Number(n) || 0;
+    return v === 0 ? "Rp -" : "Rp " + v.toLocaleString("id-ID") + ",00";
+  };
+
+  function openTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  async function loadAllData() {
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const json = await res.json();
+      if (json.status === "success") {
+        DB = json.data;
+        renderTables();
+      }
+    } catch (e) {
+      alert("Gagal memuat data dari Google Sheet: " + e.message);
+    }
+  }
+
+  function renderTables() {
+    document.getElementById("statGuru").innerText = DB.masterGuru.length;
+    document.getElementById("statIzin").innerText = DB.perizinan.length;
+    document.getElementById("statPrestasi").innerText = DB.prestasi.length;
+    document.getElementById("statSlip").innerText = DB.slipBulanan.length;
+
+    const opts = DB.masterGuru.map(g => `<option value="${g.ID_Guru}">${g.Nama_Guru}</option>`).join("");
+    ["iGuru", "pGuru", "sGuru"].forEach(id => document.getElementById(id).innerHTML = opts);
+
+    document.getElementById("tbodyGuru").innerHTML = DB.masterGuru.map(g => `
+      <tr><td>${g.ID_Guru}</td><td>${g.Nama_Guru}</td><td>${g.Jabatan}</td><td>${g.Email}</td><td>${rp(g.Gaji_Pokok)}</td></tr>
+    `).join("");
+
+    document.getElementById("tbodyIzin").innerHTML = DB.perizinan.map(i => `
+      <tr><td>${i.Tanggal}</td><td>${i.Nama_Guru}</td><td>${i.Jenis}</td><td>${i.Durasi_Hari} hari</td><td>${rp(i.Nominal_Potongan)}</td></tr>
+    `).join("");
+
+    document.getElementById("tbodyPrestasi").innerHTML = DB.prestasi.map(p => `
+      <tr><td>${p.Tanggal}</td><td>${p.Nama_Guru}</td><td>${p.Kategori}</td><td>${p.Judul_Prestasi}</td><td>${rp(p.Nominal_Reward)}</td></tr>
+    `).join("");
+
+    document.getElementById("tbodySlip").innerHTML = DB.slipBulanan.map((s, idx) => `
+      <tr>
+        <td>${s.Periode}</td><td>${s.Nama_Guru}</td><td>${rp(s.Jumlah_Pendapatan)}</td>
+        <td>${rp(s.Jumlah_Potongan)}</td><td><b>${rp(s.Bisyarah)}</b></td><td>${s.Status_Email}</td>
+        <td><button class="btn btn-sm" onclick="kirimEmail(${idx})">📧 Kirim Email</button></td>
+      </tr>
+    `).join("") || '<tr><td colspan="7" style="text-align:center;">Belum ada slip tersimpan.</td></tr>';
+
+    prefillSlip();
+  }
+
+  async function submitGuru(e) {
+    e.preventDefault();
+    const res = await apiPost({
+      action: "addGuru",
+      Nama_Guru: gNama.value, Jabatan: gJabatan.value, NIK: gNik.value, NPWP: gNpwp.value, Email: gEmail.value,
+      Gaji_Pokok: gPokok.value, Tunjangan_Tugas: gTugas.value, Tunjangan_Pengabdian: gPengabdian.value,
+      Tunjangan_Kehadiran: gKehadiran.value, BPJS_Default: gBpjs.value, Tabungan_Wajib_Default: gTabungan.value
+    });
+    alert(res.message); e.target.reset(); loadAllData();
+  }
+
+  async function submitIzin(e) {
+    e.preventDefault();
+    const g = DB.masterGuru.find(x => x.ID_Guru === iGuru.value);
+    const res = await apiPost({
+      action: "addIzin", Tanggal: iTanggal.value, ID_Guru: iGuru.value, Nama_Guru: g ? g.Nama_Guru : "",
+      Jenis: iJenis.value, Durasi_Hari: iDurasi.value, Keterangan: iKet.value,
+      Potong_Gaji: iPotong.value, Nominal_Potongan: iNominal.value
+    });
+    alert(res.message); e.target.reset(); loadAllData();
+  }
+
+  async function submitPrestasi(e) {
+    e.preventDefault();
+    const g = DB.masterGuru.find(x => x.ID_Guru === pGuru.value);
+    const res = await apiPost({
+      action: "addPrestasi", Tanggal: pTanggal.value, ID_Guru: pGuru.value, Nama_Guru: g ? g.Nama_Guru : "",
+      Kategori: pKategori.value, Judul_Prestasi: pJudul.value, Nominal_Reward: pNominal.value, Keterangan: pKet.value
+    });
+    alert(res.message); e.target.reset(); loadAllData();
+  }
+
+  function prefillSlip() {
+    const id = document.getElementById("sGuru").value;
+    const periode = document.getElementById("sPeriode").value;
+    const g = DB.masterGuru.find(x => x.ID_Guru === id);
+    if (!g) return;
+
+    const totalReward = DB.prestasi
+      .filter(p => p.ID_Guru === id && p.Periode === periode)
+      .reduce((acc, p) => acc + (Number(p.Nominal_Reward) || 0), 0);
+
+    const totalPotIzin = DB.perizinan
+      .filter(i => i.ID_Guru === id && i.Periode === periode && i.Potong_Gaji === "Ya")
+      .reduce((acc, i) => acc + (Number(i.Nominal_Potongan) || 0), 0);
+
+    sPokok.value = g.Gaji_Pokok || 0;
+    sTugas.value = g.Tunjangan_Tugas || 0;
+    sPengabdian.value = g.Tunjangan_Pengabdian || 0;
+    sKehadiran.value = g.Tunjangan_Kehadiran || 0;
+    sRemunerasi.value = totalReward;
+    sLembur.value = 0;
+    sPotKhd.value = totalPotIzin;
+    sPotTab.value = g.Tabungan_Wajib_Default || 0;
+    sPotBpjs.value = g.BPJS_Default || 0;
+    sPotLain.value = 0;
+    renderPreview();
+  }
+
+  function terbilangJS(angka) {
+    angka = Math.floor(Math.abs(Number(angka) || 0));
+    const h = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+    if (angka < 12) return h[angka];
+    if (angka < 20) return terbilangJS(angka - 10) + " Belas";
+    if (angka < 100) return terbilangJS(Math.floor(angka / 10)) + " Puluh " + terbilangJS(angka % 10);
+    if (angka < 200) return "Seratus " + terbilangJS(angka - 100);
+    if (angka < 1000) return terbilangJS(Math.floor(angka / 100)) + " Ratus " + terbilangJS(angka % 100);
+    if (angka < 2000) return "Seribu " + terbilangJS(angka - 1000);
+    if (angka < 1000000) return terbilangJS(Math.floor(angka / 1000)) + " Ribu " + terbilangJS(angka % 1000);
+    if (angka < 1000000000) return terbilangJS(Math.floor(angka / 1000000)) + " Juta " + terbilangJS(angka % 1000000);
+    return "";
+  }
+
+  function renderPreview() {
+    const g = DB.masterGuru.find(x => x.ID_Guru === sGuru.value);
+    if (g) {
+      pvNama.innerText = g.Nama_Guru;
+      pvJabatan.innerText = g.Jabatan;
+      pvNik.innerText = g.NIK || "-";
+      pvNpwp.innerText = g.NPWP || "-";
+    }
+    pvPeriode.innerText = sPeriode.value;
+    pvPokok.innerText = rp(sPokok.value);
+    pvTugas.innerText = rp(sTugas.value);
+    pvPengabdian.innerText = rp(sPengabdian.value);
+    pvKehadiran.innerText = rp(sKehadiran.value);
+    pvRemunerasi.innerText = rp(sRemunerasi.value);
+    pvLembur.innerText = rp(sLembur.value);
+    pvPotKhd.innerText = rp(sPotKhd.value);
+    pvPotTab.innerText = rp(sPotTab.value);
+    pvPotBpjs.innerText = rp(sPotBpjs.value);
+    pvPotLain.innerText = rp(sPotLain.value);
+
+    const pend = (+sPokok.value)+(+sTugas.value)+(+sPengabdian.value)+(+sKehadiran.value)+(+sRemunerasi.value)+(+sLembur.value);
+    const pot = (+sPotKhd.value)+(+sPotTab.value)+(+sPotBpjs.value)+(+sPotLain.value);
+    const bis = pend - pot;
+    pvTotalPend.innerText = rp(pend);
+    pvTotalPot.innerText = rp(pot);
+    pvBisyarah.innerText = rp(bis);
+    pvTerbilang.innerText = bis === 0 ? "Nol Rupiah" : terbilangJS(bis).replace(/\s+/g, " ").trim() + " Rupiah";
+  }
+
+  async function simpanSlip() {
+    const g = DB.masterGuru.find(x => x.ID_Guru === sGuru.value);
+    if (!g) return alert("Pilih guru terlebih dahulu.");
+    const res = await apiPost({
+      action: "saveSlip", Periode: sPeriode.value,
+      ID_Guru: g.ID_Guru, Nama_Guru: g.Nama_Guru, Jabatan: g.Jabatan, NIK: g.NIK, NPWP: g.NPWP, Email: g.Email,
+      Gaji_Pokok: sPokok.value, Tunjangan_Tugas: sTugas.value, Tunjangan_Pengabdian: sPengabdian.value,
+      Tunjangan_Kehadiran: sKehadiran.value, Remunerasi: sRemunerasi.value, Lembur: sLembur.value,
+      Pot_Ketidakhadiran: sPotKhd.value, Pot_Tabungan_Wajib: sPotTab.value, Pot_BPJS: sPotBpjs.value, Pot_Lain_Lain: sPotLain.value
+    });
+    alert(res.message); loadAllData();
+  }
+
+  async function kirimEmail(idx) {
+    const s = DB.slipBulanan[idx];
+    if (!confirm(`Kirim slip gaji ${s.Periode} ke ${s.Email}?`)) return;
+    const res = await apiPost({ action: "sendEmailSlip", slip: s });
+    alert(res.message); loadAllData();
+  }
+
+  loadAllData();
+</script>
+</body>
+</html>
